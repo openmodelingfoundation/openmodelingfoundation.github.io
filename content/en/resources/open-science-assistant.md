@@ -138,7 +138,7 @@ maintains the prompts, report template and behavioral evaluations. This website
 provides explanations and generates downloads from an explicitly pinned revision.
 Report prompt issues in Skills; report presentation or download problems here.
 
-{{< open-science-source >}}
+{{< prompt-source "open-science" >}}
 
 ## Scope and responsibility
 

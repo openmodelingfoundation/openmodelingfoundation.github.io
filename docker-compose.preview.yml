@@ -2,11 +2,11 @@
 services:
   hugo:
     environment:
-      HUGO_OPEN_SCIENCE_LOCAL: "1"
+      HUGO_PROMPTS_LOCAL: "1"
     volumes:
       - type: bind
-        source: ${PROMPTS_SOURCE:?Set PROMPTS_SOURCE to a Skills checkout}/prompts/open-science
-        target: /src/assets/open-science-local
+        source: ${PROMPTS_SOURCE:?Set PROMPTS_SOURCE to a Skills checkout}/prompts
+        target: /src/assets/prompts-local
         read_only: true
         bind:
           create_host_path: false

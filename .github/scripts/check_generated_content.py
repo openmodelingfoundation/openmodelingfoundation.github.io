@@ -24,10 +24,11 @@ class Page(HTMLParser):
             self.publications += 1
 
 
-def check_prompts(output, base_url='/'):
-    pin = json.loads(Path('data/open-science-source.json').read_text())
-    source = json.loads((output / 'prompts/open-science-source.json').read_text())
-    local = os.environ.get('HUGO_OPEN_SCIENCE_LOCAL') == '1'
+def check_prompts(output, base_url, bundle, resource_page):
+    manifest = f'{bundle}-source.json'
+    pin = json.loads((Path('data') / manifest).read_text())
+    source = json.loads((output / 'prompts' / manifest).read_text())
+    local = os.environ.get('HUGO_PROMPTS_LOCAL') == '1'
     if source['mode'] != ('local-preview' if local else 'pinned'):
         raise ValueError('published prompt source mode does not match the build')
     if set(source['files']) != set(pin['files']):
@@ -38,18 +39,18 @@ def check_prompts(output, base_url='/'):
     elif source['revision'] != pin['revision'] or source['files'] != pin['files']:
         raise ValueError('published source revision/checksums do not match the pin')
     prefix = urlsplit(base_url).path.rstrip('/')
-    page = Page((output / 'resources/open-science-assistant/index.html').read_text())
+    page = Page((output / 'resources' / resource_page / 'index.html').read_text())
     for name, expected in source['files'].items():
         content = (output / 'prompts' / name).read_bytes()
         if hashlib.sha256(content).hexdigest() != expected:
             raise ValueError(f'{name}: published SHA-256 mismatch')
-        if local and content != (Path('assets/open-science-local') / name).read_bytes():
+        if local and content != (Path('assets/prompts-local') / bundle / name).read_bytes():
             raise ValueError(f'{name}: local source bytes changed during publication')
         links = [link for link in page.links if link.get('href') == f'{prefix}/prompts/{name}']
         if not any('download' in link for link in links) or not any('download' not in link for link in links):
             raise ValueError(f'{name}: missing read/download links under {prefix or "/"}')
     hrefs = {link.get('href') for link in page.links}
-    if f'{prefix}/prompts/open-science-source.json' not in hrefs:
+    if f'{prefix}/prompts/{manifest}' not in hrefs:
         raise ValueError('missing prompt source metadata link')
     if not local:
         revision_link = f'{pin["repository"]}/tree/{pin["revision"]}/{pin["source_directory"]}'
@@ -57,7 +58,7 @@ def check_prompts(output, base_url='/'):
             raise ValueError('missing pinned source revision link')
         if pin.get('release') and f'{pin["repository"]}/releases/tag/{pin["release"]}' not in hrefs:
             raise ValueError('missing pinned release link')
-    print(f'Verified four prompt downloads and source links under {prefix or "/"}.')
+    print(f'Verified {bundle} prompt downloads and source links under {prefix or "/"}.')
 
 
 def check_bibliography(output):
@@ -71,7 +72,8 @@ def check_bibliography(output):
 
 
 def check(output, base_url='/'):
-    check_prompts(output, base_url)
+    check_prompts(output, base_url, 'open-science', 'open-science-assistant')
+    check_prompts(output, base_url, 'omfsodd', 'omfsodd-documentation-interview')
     check_bibliography(output)
 
 

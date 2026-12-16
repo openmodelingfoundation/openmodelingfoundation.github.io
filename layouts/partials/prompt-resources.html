@@ -1,13 +1,21 @@
-{{- $pin := index hugo.Data "open-science-source" -}}
-{{- $local := eq (os.Getenv "HUGO_OPEN_SCIENCE_LOCAL") "1" -}}
-{{- $names := slice "open-science-agent.md" "open-science-audit-report.md" "open-science-tutor.md" "open-science-sandbox.md" -}}
+{{- $bundle := . -}}
+{{- $sourceName := printf "%s-source" $bundle -}}
+{{- $sourceDirectory := printf "prompts/%s" $bundle -}}
+{{- $pin := index hugo.Data $sourceName -}}
+{{- $local := eq (os.Getenv "HUGO_PROMPTS_LOCAL") "1" -}}
+{{- $inventories := dict
+  "open-science" (slice "open-science-agent.md" "open-science-audit-report.md" "open-science-tutor.md" "open-science-sandbox.md")
+  "omfsodd" (slice "omfsodd-interview.md") -}}
+{{- $names := index $inventories $bundle -}}
 {{- $valid := true -}}
-{{- if or (ne $pin.repository "https://github.com/openmodelingfoundation/skills") (ne $pin.source_directory "prompts/open-science") -}}
-  {{- errorf "Unexpected open science source repository or directory" -}}
+{{- if or (not $names) (not $pin) -}}
+  {{- errorf "Unknown prompt bundle or missing source pin: %s" $bundle -}}
   {{- $valid = false -}}
-{{- end -}}
-{{- if ne (len $pin.files) (len $names) -}}
-  {{- errorf "Open science pin must name exactly four Markdown files" -}}
+{{- else if or (ne $pin.repository "https://github.com/openmodelingfoundation/skills") (ne $pin.source_directory $sourceDirectory) -}}
+  {{- errorf "Unexpected source repository or directory for %s" $bundle -}}
+  {{- $valid = false -}}
+{{- else if ne (len $pin.files) (len $names) -}}
+  {{- errorf "%s pin must name exactly %d Markdown file(s)" $bundle (len $names) -}}
   {{- $valid = false -}}
 {{- end -}}
 {{- range $names -}}
@@ -17,7 +25,7 @@
   {{- end -}}
 {{- end -}}
 {{- if and (not $local) (not (findRE `^[0-9a-f]{40}$` ($pin.revision | default ""))) -}}
-  {{- errorf "Open science pin requires a full 40-character commit SHA" -}}
+  {{- errorf "%s pin requires a full 40-character commit SHA" $bundle -}}
   {{- $valid = false -}}
 {{- end -}}
 {{- $published := dict -}}
@@ -31,14 +39,14 @@
     {{- $name := . -}}
     {{- $resource := false -}}
     {{- if $local -}}
-      {{- $resource = resources.Get (printf "open-science-local/%s" $name) -}}
-      {{- if not $resource -}}{{- errorf "Local open science source missing: %s" $name -}}{{- end -}}
+      {{- $resource = resources.Get (printf "prompts-local/%s/%s" $bundle $name) -}}
+      {{- if not $resource -}}{{- errorf "Local prompt source missing: %s/%s" $bundle $name -}}{{- end -}}
     {{- else -}}
       {{- $url := printf "https://raw.githubusercontent.com/openmodelingfoundation/skills/%s/%s/%s" $pin.revision $pin.source_directory $name -}}
-      {{- $resource = partial "open-science-fetch.html" (dict "url" $url "sha256" (index $pin.files $name)) -}}
+      {{- $resource = partial "prompt-fetch.html" (dict "url" $url "sha256" (index $pin.files $name)) -}}
     {{- end -}}
     {{- with $resource -}}
-      {{- if and $local (gt (len .Content) 131072) -}}{{- errorf "Open science source exceeds 128 KiB: %s" $name -}}{{- end -}}
+      {{- if and $local (gt (len .Content) 131072) -}}{{- errorf "Prompt source exceeds 128 KiB: %s" $name -}}{{- end -}}
       {{- $hashes = merge $hashes (dict $name (crypto.SHA256 .Content)) -}}
       {{- $copy := resources.Copy (printf "prompts/%s" $name) . -}}
       {{- $copy.Publish -}}
@@ -51,6 +59,6 @@
   {{- $source = merge $source (dict "revision" $pin.revision) -}}
   {{- with $pin.release -}}{{- $source = merge $source (dict "release" .) -}}{{- end -}}
 {{- end -}}
-{{- $metadata := resources.FromString "prompts/open-science-source.json" ($source | jsonify (dict "indent" "  ")) -}}
+{{- $metadata := resources.FromString (printf "prompts/%s.json" $sourceName) ($source | jsonify (dict "indent" "  ")) -}}
 {{- $metadata.Publish -}}
 {{- return (dict "source" $source "files" $published "metadata" $metadata) -}}

@@ -57,4 +57,4 @@ tmp/checks/
 .buildx-cache*/
 
 # Optional read-only local prompt asset mount
-assets/open-science-local/
+assets/prompts-local/

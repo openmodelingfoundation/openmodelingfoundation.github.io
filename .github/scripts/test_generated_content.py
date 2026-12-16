@@ -33,7 +33,7 @@ class ContentTests(unittest.TestCase):
         self.site = self.root / 'site'
         self.output = self.root / 'public'
         (self.site / 'layouts/partials').mkdir(parents=True)
-        for name in ('open-science-resources.html', 'open-science-fetch.html', 'render-remote-readme.html'):
+        for name in ('prompt-resources.html', 'prompt-fetch.html', 'render-remote-readme.html'):
             shutil.copy2(ROOT / 'layouts/partials' / name, self.site / 'layouts/partials' / name)
         self.config = {'baseURL': 'https://example.org/preview/',
                        'disableKinds': ['taxonomy', 'term', 'RSS', 'sitemap'],
@@ -67,28 +67,30 @@ class ContentTests(unittest.TestCase):
     def render(self, template, local=False):
         (self.site / 'hugo.json').write_text(json.dumps(self.config))
         (self.site / 'layouts/home.html').write_text(template)
-        env = dict(os.environ, HUGO_OPEN_SCIENCE_LOCAL='1' if local else '')
+        env = dict(os.environ, HUGO_PROMPTS_LOCAL='1' if local else '')
         result = subprocess.run(['hugo', '--source', str(self.site), '--destination', str(self.output),
                                  '--cacheDir', str(self.root / 'cache')], env=env,
                                 capture_output=True, text=True, timeout=30)
         return result
 
     def prompt_template(self, expected):
-        return ('{{ $r := partial "open-science-fetch.html" '
+        return ('{{ $r := partial "prompt-fetch.html" '
                 f'(dict "url" "{self.url}/prompt.md" "sha256" "{expected}") '
                 '}}{{ with $r }}{{ $copy := resources.Copy "prompts/example.md" . }}'
                 '<a href="{{ $copy.RelPermalink }}">Read</a>{{ end }}')
 
-    def setup_local(self):
-        source = self.site / 'assets/open-science-local'
+    def setup_local(self, bundle='open-science', names=NAMES):
+        source = self.site / 'assets/prompts-local' / bundle
         source.mkdir(parents=True)
-        for name in NAMES:
+        for name in names:
             (source / name).write_bytes((name + '\nlocal draft\n').encode())
         pin = {'repository': 'https://github.com/openmodelingfoundation/skills',
-               'source_directory': 'prompts/open-science', 'revision': 'a' * 40,
-               'release': 'v2026.11', 'files': {name: '0' * 64 for name in NAMES}}
-        (self.site / 'data').mkdir()
-        (self.site / 'data/open-science-source.json').write_text(json.dumps(pin))
+               'source_directory': f'prompts/{bundle}', 'revision': 'a' * 40,
+               'files': {name: '0' * 64 for name in names}}
+        if bundle == 'open-science':
+            pin['release'] = 'v2026.11'
+        (self.site / 'data').mkdir(exist_ok=True)
+        (self.site / 'data' / f'{bundle}-source.json').write_text(json.dumps(pin))
         return source, pin
 
     def test_remote_bytes_and_prefix_preserved(self):
@@ -117,7 +119,7 @@ class ContentTests(unittest.TestCase):
 
     def test_local_drafts_have_actual_hashes_without_release_claim(self):
         source, _ = self.setup_local()
-        template = '{{ $r := partialCached "open-science-resources.html" site }}{{ $r.metadata.RelPermalink }}'
+        template = '{{ $r := partialCached "prompt-resources.html" "open-science" "open-science" }}{{ $r.metadata.RelPermalink }}'
         result = self.render(template, local=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         metadata = json.loads((self.output / 'prompts/open-science-source.json').read_text())
@@ -131,13 +133,30 @@ class ContentTests(unittest.TestCase):
         (source / NAMES[0]).unlink()
         result = self.render(template, local=True)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn('Local open science source missing', result.stdout + result.stderr)
+        self.assertIn('Local prompt source missing', result.stdout + result.stderr)
+
+    def test_prompt_bundles_have_separate_metadata(self):
+        name = 'omfsodd-interview.md'
+        self.setup_local()
+        source, _ = self.setup_local('omfsodd', [name])
+        template = ('{{ range slice "open-science" "omfsodd" }}'
+                    '{{ $r := partialCached "prompt-resources.html" . . }}'
+                    '<a href="{{ $r.metadata.RelPermalink }}">Source</a>{{ end }}')
+        result = self.render(template, local=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        metadata = json.loads((self.output / 'prompts/omfsodd-source.json').read_text())
+        content = (source / name).read_bytes()
+        self.assertEqual(metadata['files'], {name: hashlib.sha256(content).hexdigest()})
+        self.assertEqual((self.output / 'prompts' / name).read_bytes(), content)
+        page = (self.output / 'index.html').read_text()
+        for bundle in ('open-science', 'omfsodd'):
+            self.assertIn(f'/preview/prompts/{bundle}-source.json', page)
 
     def test_invalid_pin_fails_before_network_access(self):
         _, pin = self.setup_local()
         pin['revision'] = 'main'
         (self.site / 'data/open-science-source.json').write_text(json.dumps(pin))
-        result = self.render('{{ partial "open-science-resources.html" site }}')
+        result = self.render('{{ partial "prompt-resources.html" "open-science" }}')
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('40-character commit', result.stdout + result.stderr)
         self.assertEqual(self.requests, [])

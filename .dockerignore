@@ -60,7 +60,7 @@ tmp/checks/
 .buildx-cache*/
 
 # Optional read-only local prompt asset mount
-assets/open-science-local/
+assets/prompts-local/
 
 # Bibliography data is regenerated in the mounted workspace.
 data/publications.json

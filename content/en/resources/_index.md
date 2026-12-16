@@ -56,4 +56,13 @@ Explore Open Modeling Foundation Working Group outputs and supporting materials.
       </div>
     </div>
   </div>
+  <div class="col">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <h2 class="h4 card-title">OMFsODD Documentation Interview</h2>
+        <p class="card-text">Draft model documentation from your project materials and an author interview using the proposed OMFsODD rubric.</p>
+        <a class="btn btn-outline-primary" href="{{< relref "omfsodd-documentation-interview" >}}">Get the documentation prompt</a>
+      </div>
+    </div>
+  </div>
 </div>

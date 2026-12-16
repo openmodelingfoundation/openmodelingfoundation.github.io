@@ -1,4 +1,5 @@
-{{- $downloads := partialCached "open-science-resources.html" .Site -}}
+{{- $bundle := .Get 0 -}}
+{{- $downloads := partialCached "prompt-resources.html" $bundle $bundle -}}
 {{- $source := $downloads.source -}}
 <p>
 {{ if eq $source.mode "local-preview" }}

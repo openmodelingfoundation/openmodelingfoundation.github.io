@@ -1,4 +1,5 @@
-{{- $downloads := partialCached "open-science-resources.html" .Site -}}
+{{- $bundle := .Get 2 | default "open-science" -}}
+{{- $downloads := partialCached "prompt-resources.html" $bundle $bundle -}}
 {{- $name := path.Base (.Get 0) -}}
 {{- $resource := index $downloads.files $name -}}
 {{- $label := .Get 1 | default "prompt" -}}
@@ -8,5 +9,5 @@
   <a class="btn btn-outline-primary" href="{{ .RelPermalink }}" download>Download the {{ $label }} (Markdown)</a>
 </p>
 {{- else -}}
-  {{- errorf "Unknown open science prompt: %s" $name -}}
+  {{- errorf "Unknown prompt %s in %s" $name $bundle -}}
 {{- end -}}

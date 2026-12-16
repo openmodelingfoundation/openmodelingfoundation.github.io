@@ -1,0 +1,8 @@
+{
+  "repository": "https://github.com/openmodelingfoundation/skills",
+  "revision": "02dc0f4c82b284e76e0b737828bdb4470f5c953e",
+  "source_directory": "prompts/omfsodd",
+  "files": {
+    "omfsodd-interview.md": "c9e1dc80455cfb7207b7d7050dc3cb7fe5521cd43277395c3eb10ae5a036773e"
+  }
+}
