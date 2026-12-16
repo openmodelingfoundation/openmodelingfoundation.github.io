@@ -12,3 +12,14 @@ Source revision: <a href="{{ $source.repository }}/tree/{{ $source.revision }}/{
 {{ end }}
 <a href="{{ $downloads.metadata.RelPermalink }}">Download source revision and file checksums</a>.
 </p>
+{{- with $filename := .Get 1 }}
+  {{- $name := $.Get 2 | default $.Page.Title -}}
+  {{- $revision := "Local preview" -}}
+  {{- with $source.revision -}}
+    {{- $file := printf "%s/blob/%s/%s/%s" $source.repository . $source.source_directory $filename -}}
+    {{- $revision = printf "[%s](%s)" . $file -}}
+  {{- end -}}
+  {{- $body := printf "Prompt: %s\nSource revision: %s\n\nFeedback type (problem, suggestion, or other):\n\nFeedback:\n" $name $revision -}}
+  {{- $query := querify "title" (printf "[%s] Feedback" $name) "body" $body -}}
+<p><a href="{{ $source.repository }}/issues/new?{{ $query | safeURL }}">Issues or concerns? Help improve this prompt in the OMF Skills repo.</a></p>
+{{- end }}

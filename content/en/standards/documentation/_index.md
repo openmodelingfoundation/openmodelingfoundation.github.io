@@ -32,7 +32,7 @@ The definition sets out the proposal’s scope, terminology, structure, and comp
 
 If you cannot access these files, [contact the OMF Administrative Coordinator](mailto:Charlotte.Till@asu.edu?subject=OMF%20ODD%20review%20documents) to request copies.
 
-To try the proposed rubric with your own model, use the [OMFsODD Documentation Interview]({{< relref "/resources/omfsodd-documentation-interview" >}}) to prepare a draft for author review.
+To try the proposed rubric with your own model, see [Agentic Support for OMF Documentation Standards]({{< relref "/resources/agentic-support/documentation-standards" >}}) for a prompt that helps you prepare a draft for author review.
 
 ## Provide feedback
 

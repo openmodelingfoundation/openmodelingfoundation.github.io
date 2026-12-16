@@ -73,7 +73,7 @@ def check_bibliography(output):
 
 def check(output, base_url='/'):
     check_prompts(output, base_url, 'open-science', 'open-science-assistant')
-    check_prompts(output, base_url, 'omfsodd', 'omfsodd-documentation-interview')
+    check_prompts(output, base_url, 'omfsodd', 'agentic-support/documentation-standards')
     check_bibliography(output)
 
 

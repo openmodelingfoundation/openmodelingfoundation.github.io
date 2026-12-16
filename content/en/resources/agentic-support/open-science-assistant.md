@@ -1,8 +1,9 @@
 ---
 title: "Open Science Assistant"
-linkTitle: "Open Science Assistant"
+linkTitle: "Open Science"
 description: "Experimental guidance for auditing research materials, learning open science practices, and running models in a sandbox with an agent."
-weight: 40
+url: "/resources/open-science-assistant/"
+weight: 10
 ---
 
 **Experimental guidance · Packaging prompt version 0.11 draft**
