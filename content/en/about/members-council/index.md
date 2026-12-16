@@ -58,7 +58,7 @@ weight: 100
 <div class='card members-council-card'>
 <a target="_blank" href="https://climatesciences.lbl.gov/">
 {{< imgproc blank Fit "200x200" >}}
-<div class='card-body'>Climate and Ecosystem Sciences Department, Lawrence Berkeley National Laboratory </div>
+<div class='card-body'>Climate and Ecosystem Sciences Division, Lawrence Berkeley National Laboratory</div>
 {{< /imgproc >}}
 </a>
 </div>
@@ -358,7 +358,7 @@ href="https://participatorymodeling.org/ ">
 
 <div class='card members-council-card'>
 <a target="_blank"
-   href="https://wegcenter.uni-graz.at/en/about-us/">
+   href="https://wegcenter.uni-graz.at/en/our-research/soco/">
 {{< imgproc blank Fit "200x200" >}}
 <div class='card-body'>Social Complexity and System Transformation at the Wegener Center, University of Graz (WEGC)</div>
 {{< /imgproc >}}
