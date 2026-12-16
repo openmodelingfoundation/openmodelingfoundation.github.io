@@ -190,6 +190,39 @@ textarea:focus-visible,
     }
 }
 
+.omf-home-hero {
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background: var(--omf-hero-desktop) center 57% / cover no-repeat;
+    }
+
+    &::before {
+        z-index: 1;
+        background:
+            radial-gradient(ellipse at 50% 64%, rgba($dark, 0.7) 8%, rgba($dark, 0.5) 36%, transparent 75%),
+            linear-gradient(90deg, rgba($primary, 0.9), rgba($primary, 0.76) 72%, rgba($primary, 0.28));
+    }
+
+    .container {
+        z-index: 2;
+    }
+
+    @include media-breakpoint-down(md) {
+        &::after {
+            background-image: var(--omf-hero-mobile);
+            background-position: 46% center;
+        }
+
+        &::before {
+            background: linear-gradient(0deg, rgba($primary, 0.87), rgba($primary, 0.72));
+        }
+    }
+}
+
 .td-box--dark {
     background: linear-gradient(120deg, #0b2038 0%, #102945 70%, #12324f 100%);
 

@@ -1,0 +1,13 @@
+{{- /* Artwork: concept 4 in https://github.com/openmodelingfoundation/openmodelingfoundation.github.io/issues/506 */ -}}
+{{- $art := resources.Get "images/home-hero.png" -}}
+{{- $desktop := $art.Resize "1536x webp q76" -}}
+{{- $mobile := $art.Resize "960x webp q76" -}}
+<div><a id="td-block-{{ .Ordinal }}" class="td-anchor-no-extra-offset"></a></div>
+<section class="row td-box td-box--primary td-box--height-auto omf-home-hero"
+         style="--omf-hero-desktop: url('{{ $desktop.RelPermalink }}'); --omf-hero-mobile: url('{{ $mobile.RelPermalink }}');">
+  <div class="col">
+    <div class="container">
+      {{ .Inner }}
+    </div>
+  </div>
+</section>

@@ -3,7 +3,7 @@ title = "The Open Modeling Foundation"
 linkTitle = "Open Modeling Foundation"
 +++
 
-{{< blocks/section color="primary" >}}
+{{< blocks/home-hero >}}
   <div class="row justify-content-center mt-5 mb-3">
     <div class="col-md-10 col-lg-8 d-flex flex-column align-items-center">
       <img src="images/logo.svg" alt="OMF Logo" class="w-50 img-fluid mb-5" width="201" height="60" fetchpriority="high">
@@ -14,7 +14,7 @@ linkTitle = "Open Modeling Foundation"
       </h3>
     </div>
   </div>
-{{< /blocks/section >}}
+{{< /blocks/home-hero >}}
 
 {{< blocks/section color="dark" type="row" >}}
   <div class="col-12 text-center mb-5"><h2><b>Standards</b></h2></div>
