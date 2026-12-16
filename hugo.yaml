@@ -78,7 +78,7 @@ languages:
       languageName: "English"
       # Weight used for sorting.
       weight: 1
-      time_format_default: "02.01.2006"
+      time_format_default: "2006-01-02"
       time_format_blog: "02.01.2006"
 
 markup:
